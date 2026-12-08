@@ -1,313 +1,52 @@
 ---
 name: jira-ticket-create
-description: Patterns for creating well-structured Jira tickets with proper formatting, fields, and Jira-specific best practices. Use when the user asks to create, write or draft a Jira ticket, bug, story, task or epic, or needs Jira wiki markup.
-metadata:
-  mcpmarket-version: 1.0.0
+description: Create Jira tickets (bug, story, task, epic) through whatever Jira access the session has, an MCP server, acli or the REST API. Use when the user asks to create, file or draft a Jira ticket, or another skill publishes to a Jira issue tracker.
 ---
-# Jira Ticket Creation Skill
-
-This skill provides patterns and templates for creating high-quality Jira tickets.
-
-## Jira Markup Format
-
-Jira uses its own wiki markup, not Markdown:
-
-### Headings
-```
-h1. Heading 1
-h2. Heading 2
-h3. Heading 3
-```
-
-### Text Formatting
-```
-*bold*
-_italic_
--strikethrough-
-+underline+
-{{monospace}}
-```
-
-### Lists
-```
-* Bullet point
-** Nested bullet
-
-# Numbered list
-## Nested numbered
-```
-
-### Code Blocks
-```
-{code:java}
-// Code here
-{code}
-
-{code:javascript}
-// JavaScript code
-{code}
-
-{noformat}
-Plain text, no formatting
-{noformat}
-```
-
-### Links
-```
-[Link text|http://example.com]
-[PROJ-123] - links to ticket
-```
-
-### Tables
-```
-||Header 1||Header 2||Header 3||
-|Cell 1|Cell 2|Cell 3|
-|Cell 4|Cell 5|Cell 6|
-```
-
-### Panels
-```
-{panel:title=Panel Title}
-Panel content here
-{panel}
-
-{info}
-Information callout
-{info}
-
-{warning}
-Warning callout
-{warning}
-```
-
----
-
-## Ticket Templates
-
-### Bug Report Template
-
-```
-h2. Bug Summary
-[One sentence description of the bug]
-
-h2. Environment
-* *Browser/OS*: [e.g., Chrome 120 / macOS]
-* *Environment*: [Production/Staging/Development]
-* *Version*: [App version if applicable]
-
-h2. Steps to Reproduce
-# Step 1
-# Step 2
-# Step 3
-
-h2. Expected Behavior
-[What should happen]
-
-h2. Actual Behavior
-[What actually happens]
-
-h2. Screenshots/Logs
-[Attach or describe]
+# Create a Jira ticket
 
-h2. Additional Context
-[Any other relevant information]
-```
+## 1. Find the channel
 
-### User Story Template
+Use the first one that works in this session:
 
-```
-h2. User Story
-*As a* [type of user]
-*I want* [goal/desire]
-*So that* [benefit/value]
+1. A Jira MCP server: its create-issue tool.
+2. `acli`: `acli jira auth status` succeeds.
+3. The REST API: a site URL plus credentials already in the environment.
 
-h2. Context
-[Background on why this is needed]
+When none works, write the draft (step 3) and hand it to the user to file.
 
-h2. Acceptance Criteria
-* Given [context]
-* When [action]
-* Then [expected result]
+## 2. Gather the fields
 
-h2. Out of Scope
-* [What this story does NOT include]
-
-h2. Technical Notes
-* [Any technical considerations]
-* [Related files or systems]
-
-h2. Design
-[Link to designs or describe UI requirements]
-```
-
-### Technical Task Template
-
-```
-h2. Objective
-[Clear statement of what needs to be done]
-
-h2. Background
-[Why this task is needed]
-
-h2. Requirements
-* Requirement 1
-* Requirement 2
-* Requirement 3
-
-h2. Technical Approach
-[High-level approach, not implementation details]
-
-h2. Files to Modify
-* {{path/to/file1.ts}}
-* {{path/to/file2.ts}}
-
-h2. Testing
-* Unit tests: [What to test]
-* Integration tests: [What to test]
-
-h2. Definition of Done
-* [ ] Code complete
-* [ ] Tests passing
-* [ ] Code reviewed
-* [ ] Documentation updated
-```
-
-### Epic Template
-
-```
-h2. Epic Overview
-[High-level description of the initiative]
-
-h2. Goals
-* Goal 1
-* Goal 2
-* Goal 3
-
-h2. Success Metrics
-||Metric||Target||Current||
-|[Metric 1]|[Target]|[Baseline]|
-|[Metric 2]|[Target]|[Baseline]|
-
-h2. Scope
-h3. In Scope
-* Feature 1
-* Feature 2
-
-h3. Out of Scope
-* Feature X
-* Feature Y
-
-h2. Dependencies
-* Dependency 1 [PROJ-XXX]
-* Dependency 2
-
-h2. Timeline
-||Phase||Target Date||
-|Design|[Date]|
-|Development|[Date]|
-|Testing|[Date]|
-|Release|[Date]|
-
-h2. Stories
-[Link child stories here as they're created]
-```
-
----
-
-## Field Guidelines
-
-### Summary (Title)
-- Keep under 80 characters
-- Be specific and action-oriented
-- Include relevant context
-- Avoid generic descriptions
-
-**Good**: "Add email notification when order ships"
-**Bad**: "Email feature"
-
-### Priority
-| Priority | When to Use |
-|----------|-------------|
-| Blocker | System down, data loss |
-| Critical | Major feature broken |
-| High | Significant impact |
-| Medium | Moderate impact |
-| Low | Nice to have |
-
-### Labels
-- Use existing labels when possible
-- Create new labels sparingly
-- Common labels: `tech-debt`, `security`, `performance`, `documentation`
-
-### Components
-- Assign all affected components
-- Helps with team routing
-- Enables better reporting
-
-### Story Points
-| Points | Complexity |
-|--------|------------|
-| 1 | Trivial change |
-| 2 | Small, well-understood |
-| 3 | Medium, some unknowns |
-| 5 | Large, multiple parts |
-| 8 | Very large, significant unknowns |
-| 13 | Epic-sized, consider splitting |
-
----
-
-## Best Practices
-
-### DO
-- Write for the implementer, not yourself
-- Include the "why" not just the "what"
-- Reference file paths, not code snippets
-- Link related tickets
-- Set appropriate priority
-- Add acceptance criteria
-
-### DON'T
-- Paste large code blocks
-- Use vague descriptions
-- Leave priority unset
-- Forget acceptance criteria
-- Create duplicate tickets
-- Over-specify implementation details
-
----
-
-## Jira API Patterns
-
-### Creating a Ticket
-```javascript
-// POST /rest/api/3/issue
-{
-  "fields": {
-    "project": { "key": "PROJ" },
-    "issuetype": { "name": "Story" },
-    "summary": "Add email notifications for shipped orders",
-    "description": {
-      "type": "doc",
-      "version": 1,
-      "content": [/* ADF content */]
-    },
-    "priority": { "name": "Medium" },
-    "labels": ["notifications", "email"],
-    "components": [{ "name": "Backend" }]
-  }
-}
-```
-
-### Adding Comments
-```javascript
-// POST /rest/api/3/issue/{issueKey}/comment
-{
-  "body": {
-    "type": "doc",
-    "version": 1,
-    "content": [/* ADF content */]
-  }
-}
-```
-
-Note: Newer Jira API uses Atlassian Document Format (ADF) for rich text instead of wiki markup.
+- **Project key and conventions**: from the repo's `docs/agents/issue-tracker.md` when it exists, else ask.
+- **Issue type, required fields, labels and components**: read them from the project through the channel (create metadata, or the type list); they differ per project.
+- **Duplicates**: search open tickets for the same summary first; link or comment instead of creating a second one.
+- **Parent**: an epic or parent key when the user names one.
+
+Done when every required field of the chosen issue type has a value.
+
+## 3. Write the ticket
+
+**Summary**: under 80 characters, specific and action-oriented ("Add email notification when order ships", not "Email feature").
+
+**Description**: the template for the type below. Write for the implementer: the why, not just the what, and file paths rather than pasted code. Drop a section that has nothing in it.
+
+- **Bug**: Summary · Environment (browser/OS, environment, version) · Steps to reproduce (numbered) · Expected · Actual · Logs or screenshots.
+- **Story**: As a / I want / So that · Context · Acceptance criteria (Given / When / Then) · Out of scope · Technical notes · Design link.
+- **Task**: Objective · Background · Requirements · Approach · Files to change · Testing · Done when (a bulleted list of conditions).
+- **Epic**: Overview · Goals · Success metrics (metric, target, baseline) · In scope / Out of scope · Dependencies (ticket keys) · Stories (linked as they are created).
+
+Show the user the summary, fields and description, and wait for a yes before creating.
+
+## 4. Render the description for the channel
+
+Each channel takes one rich-text format. Markdown or wiki markup sent as plain text shows up as literal `##` or `h2.` in the ticket.
+
+| Channel | Format |
+|---|---|
+| acli | ADF (Atlassian Document Format) JSON in a file, passed with `--description-file` |
+| REST API v3 (`/rest/api/3/`) | ADF object in `fields.description` |
+| REST API v2, Jira Server / Data Center | wiki markup string |
+| MCP server | what the create tool's input schema says |
+
+## 5. Create and report
+
+Create the ticket, then open it once through the channel to confirm the description rendered, and give the user its key and URL.
